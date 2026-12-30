@@ -29,7 +29,6 @@ jobs:
           ARCH: ${{ env.TARGET_ARCH }}-${{ inputs.openwrt_version }}
           V: sc
           PACKAGES: usteer-ng
-          FIXUP: 1
 
       - name: Verify and rename APK
         shell: bash
