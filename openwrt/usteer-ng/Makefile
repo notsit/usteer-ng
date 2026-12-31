@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=usteer-ng
-PKG_VERSION:=2026.12.30
+PKG_VERSION:=0.0.0
 PKG_RELEASE:=1
 
 PKG_MAINTAINER:=Nils Hendrik Rottgardt <n.rottgardt@gmail.com>
