@@ -23,6 +23,23 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Set PKG_VERSION from last code commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          COMMIT_INFO="$(git log -1 --no-merges --format='%h %cs %s' -- . ':(exclude).github' ':(exclude)openwrt/usteer-ng/Makefile')"
+          VER="$(git log -1 --no-merges --format='%cs' -- . ':(exclude).github' ':(exclude)openwrt/usteer-ng/Makefile' | tr '-' '.')"
+
+          if [ -z "$VER" ]; then
+            echo "ERROR: Could not resolve last code commit date"
+            exit 1
+          fi
+
+          echo "Last code commit: $COMMIT_INFO"
+          sed -i "s/^PKG_VERSION:=.*/PKG_VERSION:=${VER}/" openwrt/usteer-ng/Makefile
+          grep -q "^PKG_VERSION:=${VER}$" openwrt/usteer-ng/Makefile
+          grep '^PKG_VERSION:=' openwrt/usteer-ng/Makefile
+
       - name: Build usteer-ng
         uses: cmangla/gh-action-sdk@pr-hash-fixup-option
         env:
@@ -30,7 +47,7 @@ jobs:
           V: sc
           PACKAGES: usteer-ng
 
-      - name: Verify and rename APK
+      - name: Verify APK
         shell: bash
         run: |
           set -euo pipefail
@@ -44,12 +61,7 @@ jobs:
             exit 1
           fi
 
-          for apk_file in "${apks[@]}"; do
-            filename=$(basename "$apk_file")
-            new_filename="${filename%.apk}_${TARGET_ARCH}.apk"
-            mv "$apk_file" "$PKG_DIR/$new_filename"
-            echo "Built: $PKG_DIR/$new_filename"
-          done
+          printf 'Built: %s\n' "${apks[@]}"
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v6
